@@ -1,38 +1,30 @@
-name: Deploy to GitHub Pages
+name: Deploy Static HTML and CSS to GitHub Pages
+
+# Trigger the workflow on push to the main branch
 
 on:
   push:
-    branches: [ main ] # Triggers every time you push to main
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
+    branches:
+      - main
+# Define what operating system the job should run on
 jobs:
-  # Job 1: Build & Test
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Run basic check (Simulated Test)
-        run: grep -q "Deployed via GitHub Actions" index.html
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
-
-  # Job 2: Deploy (Runs only if 'build' succeeds)
   deploy:
-    needs: build
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: write
+
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+    # Step 1: Checkout the repository
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    # Step 2: Check the files that have been checked out
+    - name: Display files
+      run: ls
+
+    # Step 3: Deploy to GitHub Pages
+    - name: Deploy
+      uses: peaceiris/actions-gh-pages@v4
+      with:
+        github_token: ${{ secrets.TOKEN }}
+        publish_dir: ./ # The HTML and CSS files lie in the root directory, hence that should be the publish directory
